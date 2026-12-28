@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agaya seller page</title>
+<link rel="icon" type="image/png" href="assets/images/agaya-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/seller.css">
+</head>
+<body class="seller">
+
+<div class="sbar">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Back to the shop"><img src="assets/images/agaya-logo.png" width="600" height="300" alt="Agaya"></a>
+    <b>Seller page</b>
+    <span class="grow"></span>
+    <a class="btn ghost" href="index.html#preview" target="_blank">Preview shop</a>
+    <button class="btn" type="button" id="download">Download shop file</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="status" id="status" role="status"></div>
+
+  <details class="help">
+    <summary>How do my changes reach customers?</summary>
+    <ol>
+      <li>Edit your items here. Changes are saved as a draft in this browser only.</li>
+      <li>Press <b>Preview shop</b> to check them.</li>
+      <li>Press <b>Download shop file</b>. Put the downloaded <code>products.js</code> in the <code>js</code> folder, replacing the old one, then upload your website again.</li>
+    </ol>
+  </details>
+
+  <div class="pills" role="group" aria-label="Seller sections">
+    <button class="pill" type="button" data-tab="items" aria-pressed="true">Items</button>
+    <button class="pill" type="button" data-tab="shop" aria-pressed="false">Shop details</button>
+  </div>
+
+  <div id="tab-items">
+    <div class="toolbar">
+      <input class="field" id="find" type="search" placeholder="Find an item" aria-label="Find an item">
+      <button class="btn dark" type="button" id="addItem">+ Add new item</button>
+    </div>
+    <ul class="rows" id="rows"></ul>
+  </div>
+
+  <form id="tab-shop" class="panel" hidden novalidate>
+    <label>WhatsApp number (digits only, with country code)<input class="field" id="s-whatsapp" inputmode="numeric" placeholder="94771234567"></label>
+    <label>Facebook page link<input class="field" id="s-facebook" type="url" placeholder="https://facebook.com/yourpage"></label>
+    <label>Delivery charge, Colombo (Rs.)<input class="field" id="s-zone0" inputmode="numeric"></label>
+    <label>Delivery charge, other areas (Rs.)<input class="field" id="s-zone1" inputmode="numeric"></label>
+    <label>Delivery time<input class="field" id="s-deliveryTime" placeholder="1-3 working days"></label>
+    <label>Return / exchange policy<textarea class="field" id="s-returnPolicy" rows="3"></textarea></label>
+    <p class="err" id="shopErr" role="alert"></p>
+    <button class="btn" type="submit">Save shop details</button>
+  </form>
+</main>
+
+<dialog class="qv editor" id="editor" aria-labelledby="edTitle">
+  <form id="item" novalidate>
+    <h2 id="edTitle">Item</h2>
+    <div class="photo">
+      <img id="f-preview" alt="Item photo" hidden>
+      <span id="f-nophoto">No photo yet</span>
+      <label class="btn ghost" for="f-photo">Choose photo</label>
+      <input id="f-photo" type="file" accept="image/*" class="sr">
+    </div>
+    <label>Item name *<input class="field" id="f-name" maxlength="80"></label>
+    <label>Category<select class="field" id="f-category"></select></label>
+    <div class="two">
+      <label>Price (Rs.)<input class="field" id="f-price" inputmode="numeric" placeholder="Empty = coming soon"></label>
+      <label>Old price (Rs.), for offers<input class="field" id="f-old" inputmode="numeric" placeholder="Optional"></label>
+    </div>
+    <label>Features, one per line<textarea class="field" id="f-features" rows="4"></textarea></label>
+    <label class="radio"><input type="checkbox" id="f-stock"> In stock</label>
+    <p class="err" id="itemErr" role="alert"></p>
+    <div class="two">
+      <button class="btn ghost" type="button" id="cancel">Cancel</button>
+      <button class="btn" type="submit">Save item</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="qv editor small" id="fallback" aria-labelledby="fbTitle">
+  <div class="box">
+    <h2 id="fbTitle">Shop file</h2>
+    <p>If no file was downloaded, copy this text and paste it over everything in <code>js/products.js</code>.</p>
+    <textarea class="field" id="fileText" rows="8" readonly></textarea>
+    <div class="two"><button class="btn ghost" type="button" id="closeFallback">Close</button><button class="btn" type="button" id="copyFile">Copy text</button></div>
+  </div>
+</dialog>
+
+<script src="js/products.js"></script>
+<script src="js/seller.js"></script>
+</body>
+</html>
