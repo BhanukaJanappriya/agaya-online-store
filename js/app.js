@@ -1,7 +1,7 @@
 "use strict";
 /* index.html#preview shows the seller's unsaved draft, in that browser only. */
 let previewing = false;
-if (location.hash === "#preview") {
+if (!isOnline && location.hash === "#preview") {
   try {
     const draft = JSON.parse(localStorage.getItem("agaya_draft_v1")).data;
     PRODUCTS.splice(0, PRODUCTS.length, ...draft.products);
