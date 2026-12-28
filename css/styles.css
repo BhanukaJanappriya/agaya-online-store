@@ -191,6 +191,23 @@ nav a:hover::after{transform:scaleX(1)}
 .soon svg{width:56px;height:56px}
 .empty{grid-column:1/-1;text-align:center;padding:32px}
 
+.sort{width:auto;margin-left:auto;font-size:.88rem}
+.off{position:absolute;left:8px;top:8px;z-index:1;background:var(--red);color:#fff;border-radius:999px;padding:1px 9px;font-size:.75rem;font-weight:700}
+.heart{position:absolute;right:8px;top:8px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.94);box-shadow:0 6px 16px -8px rgba(6,26,63,.5);display:grid;place-items:center;cursor:pointer;transition:transform .45s var(--ease)}
+.heart:active{transform:scale(.88)}
+.heart[aria-pressed="true"]{color:var(--red)}
+.heart[aria-pressed="true"] path{fill:currentColor}
+.qvin .heart{position:static;border:2px solid var(--line);box-shadow:none}
+.related{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.related h3{font-size:.95rem;margin-bottom:8px}
+.related>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.related button{display:grid;gap:6px;background:none;border:0;cursor:pointer;font-size:.75rem;line-height:1.4;text-align:left;align-content:start}
+.related .shot{display:grid;border-radius:10px;width:100%}
+.faq{display:grid;gap:10px;max-width:760px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--soft)}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{padding-top:8px;color:var(--muted)}
+
 /* why + how */
 .why{background:radial-gradient(55% 80% at 100% 0%,rgba(255,138,10,.16),transparent 70%),linear-gradient(180deg,var(--cream),#FFF2D2)}
 .points{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}

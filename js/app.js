@@ -32,6 +32,15 @@ const photo = p => p.image
   ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">${p.imageNote ? `<span class="tag">${esc(p.imageNote)}</span>` : ""}`
   : `<div class="nophoto" role="img" aria-label="Photo of ${esc(p.name)} not added yet">${icon(p.category)}<span class="ph">[Product photo]</span></div>`;
 const priceHTML = p => p.price == null ? `<span class="soonprice">Price coming soon</span>` : `<span class="new">${rs(p.price)}</span>${p.old ? `<s class="old"><span class="sr">was </span>${rs(p.old)}</s>` : ""}`;
+const off = p => p.price != null && p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
+const offBadge = p => off(p) ? `<span class="off">-${off(p)}%</span>` : "";
+
+/* saved items, kept in this browser only */
+const WISH_KEY = "agaya_saved_v1";
+let wished = new Set();
+try { wished = new Set(JSON.parse(localStorage.getItem(WISH_KEY) || "[]").filter(byId)); } catch {}
+const heart = p => `<button class="heart" type="button" data-wish="${p.id}" aria-pressed="${wished.has(p.id)}" aria-label="Save ${esc(p.name)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700C20.500 15 12 20 12 20z"/></svg></button>`;
+
 const canBuy = p => !!p && p.inStock && p.price != null;
 const addBtn = p => `<button class="btn" type="button" data-add="${p.id}" ${canBuy(p)?"":"disabled"}>${!p.inStock?"Out of stock":p.price==null?"Coming soon":"Add to cart"}</button>`;
 
@@ -52,6 +61,16 @@ all("[data-wa]").forEach(a => {
 let toastTimer;
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true,3500); }
 
+/* ---------- help ---------- */
+const charges = CONFIG.zones.map(z => `${esc(z.label)}: ${z.charge == null ? '<span class="ph">[Rs. ___]</span>' : rs(z.charge)}`).join("<br>");
+$("faq").innerHTML = [
+  ["Order කරන්නේ කොහොමද?", "භාණ්ඩ cart එකට එකතු කර, ඔබේ විස්තර පුරවා, order එක WhatsApp එකෙන් එවන්න."],
+  ["ගෙවන්න පුළුවන් විදි මොනවාද?", "Cash on Delivery හෝ Bank Transfer. Bank විස්තර අපි WhatsApp එකෙන් එවන්නම්. Website එකේ card payment නැහැ."],
+  ["Delivery ගාස්තුව සහ කාලය?", `${charges}<br>Delivery time: ${show(CONFIG.deliveryTime)}`],
+  ["Return / exchange කරන්න පුළුවන්ද?", show(CONFIG.returnPolicy)],
+  ["භාණ්ඩ අලුත්ද?", "ඔව්. Brand new items පමණයි."]
+].map(([q,a], i) => `<details class="reveal" style="--n:${i}"><summary>${q}</summary><p>${a}</p></details>`).join("");
+
 /* ---------- categories, offers, products ---------- */
 let filter = "All", query = "";
 const countIn = c => PRODUCTS.filter(p => p.category === c).length;
@@ -62,25 +81,36 @@ $("cats").innerHTML = CATS.map((c,i) => `<button class="cat reveal" style="--n:$
 const offers = PRODUCTS.filter(p => p.price != null && p.old > p.price);
 $("offers").hidden = !offers.length;
 $("deals").innerHTML = offers.map((p,i) => `<article class="deal reveal" style="--n:${i}">
-  <div class="shot">${photo(p)}</div>
+  <div class="shot">${photo(p)}${offBadge(p)}</div>
   <div><h3>${esc(p.name)}</h3><s class="old">${rs(p.old)}</s><span class="new">${rs(p.price)}</span>${addBtn(p)}</div></article>`).join("");
 
-$("pills").innerHTML = ["All",...CATS].map(c => `<button class="pill" type="button" data-pill="${c}">${esc(c)}</button>`).join("");
+$("pills").innerHTML = ["All",...CATS,"Saved"].map(c => `<button class="pill" type="button" data-pill="${c}">${esc(c)}</button>`).join("");
+const savedLabel = () => document.querySelector('[data-pill="Saved"]').textContent = `♡ Saved (${wished.size})`;
+savedLabel();
+
+let order = "";
+const SORTS = {
+  low:  (a,b) => (a.price ?? Infinity) - (b.price ?? Infinity),
+  high: (a,b) => (b.price ?? -1) - (a.price ?? -1),
+  off:  (a,b) => off(b) - off(a)
+};
+$("sort").addEventListener("change", e => { order = e.target.value; renderGrid(); });
 
 function renderGrid(){
   const q = query.trim().toLowerCase();
-  const list = PRODUCTS.filter(p => (filter==="All"||p.category===filter) &&
+  const list = PRODUCTS.filter(p => (filter==="All" || p.category===filter || (filter==="Saved" && wished.has(p.id))) &&
     (!q || [p.name,p.category,...p.features].join(" ").toLowerCase().includes(q)));
-  const soon = q ? [] : CATS.filter(c => !countIn(c) && (filter==="All"||filter===c));
+  if (order) list.sort(SORTS[order]);
+  const soon = q || order ? [] : CATS.filter(c => !countIn(c) && (filter==="All"||filter===c));
   let n = 0;
   $("grid").innerHTML =
     list.map(p => `<article class="card reveal" style="--n:${n++%4}" data-id="${p.id}">
-      <div class="shot">${photo(p)}</div>
+      <div class="shot">${photo(p)}${offBadge(p)}</div>${heart(p)}
       <div class="body"><h3><button type="button" data-view="${p.id}">${esc(p.name)}</button></h3>
       <ul>${p.features.slice(0,4).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
       <p class="price">${priceHTML(p)}</p>${addBtn(p)}</div></article>`).join("") +
     soon.map(c => `<article class="card soon reveal" style="--n:${n++%4}">${icon(c)}<h3>${esc(c)}</h3><p>Coming soon / ඉක්මනින්</p></article>`).join("") ||
-    `<div class="empty"><p>ගැළපෙන භාණ්ඩයක් හමු වුණේ නැහැ.</p><button class="btn dark" type="button" data-reset>Show all items</button></div>`;
+    `<div class="empty"><p>${filter==="Saved" && !q ? "තවම save කරපු භාණ්ඩ නැහැ. ♡ ඔබන්න." : "ගැළපෙන භාණ්ඩයක් හමු වුණේ නැහැ."}</p><button class="btn dark" type="button" data-reset>Show all items</button></div>`;
   all("[data-pill]").forEach(b => b.setAttribute("aria-pressed", b.dataset.pill===filter));
   all("#cats [data-cat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat===filter));
   watch($("grid"));
@@ -231,11 +261,15 @@ $("area").innerHTML = CONFIG.zones.map(z => `<option value="${z.id}">${esc(z.lab
 /* ---------- dialogs, clicks, menu ---------- */
 function quickView(id){
   const p = byId(id);
-  $("qvin").innerHTML = `<div class="shot">${photo(p)}</div><div>
+  const more = PRODUCTS.filter(x => x.id !== id)
+    .sort((a,b) => (b.category === p.category) - (a.category === p.category)).slice(0,3);
+  $("qvin").innerHTML = `<div class="shot">${photo(p)}${offBadge(p)}</div><div>
     <p class="note">${esc(p.category)}</p><h2 id="qvName" style="font-size:1.35rem">${esc(p.name)}</h2>
     <ul>${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
-    <p>${priceHTML(p)}</p>${addBtn(p)}</div>`;
-  $("qv").showModal();
+    <p>${priceHTML(p)}</p>${addBtn(p)}${heart(p)}</div>
+    ${more.length ? `<div class="related"><h3>You may also like</h3><div>${more.map(x => `<button type="button" data-view="${x.id}"><span class="shot">${photo(x)}</span><span>${esc(x.name)}</span></button>`).join("")}</div></div>` : ""}`;
+  if (!$("qv").open) $("qv").showModal();
+  $("qv").scrollTop = 0;
 }
 function closeDialog(d){
   if (reduceMQ.matches) return d.close();
@@ -266,6 +300,14 @@ document.addEventListener("click", e => {
     const from = host?.querySelector(".shot").getBoundingClientRect();
     if ($("qv").open) $("qv").close();
     add(b.dataset.add, from);
+  }
+  else if ((b = hit("[data-wish]"))) {
+    const id = b.dataset.wish;
+    wished.has(id) ? wished.delete(id) : wished.add(id);
+    try { localStorage.setItem(WISH_KEY, JSON.stringify([...wished])); } catch {}
+    all(`[data-wish="${id}"]`).forEach(h => h.setAttribute("aria-pressed", wished.has(id)));
+    savedLabel();
+    if (filter === "Saved") renderGrid();
   }
   else if ((b = hit("[data-view]"))) quickView(b.dataset.view);
   else if ((b = hit("[data-cat]"))) { setFilter(b.dataset.cat); scrollToId("products"); }
