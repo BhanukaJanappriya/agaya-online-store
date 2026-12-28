@@ -17,15 +17,24 @@
     <a class="logo" href="index.html" aria-label="Back to the shop"><img src="assets/images/agaya-logo.png" width="600" height="300" alt="Agaya"></a>
     <b>Seller page</b>
     <span class="grow"></span>
-    <a class="btn ghost" href="index.html#preview" target="_blank">Preview shop</a>
+    <a class="btn ghost" id="viewShop" href="index.html#preview" target="_blank">Preview shop</a>
     <button class="btn" type="button" id="download">Download shop file</button>
+    <button class="btn ghost" type="button" id="signOut" hidden>Sign out</button>
   </div>
 </div>
 
-<main class="wrap">
+<form class="wrap login" id="login" hidden novalidate>
+  <h1>Seller sign in</h1>
+  <label>Email<input class="field" id="l-email" type="email" autocomplete="username"></label>
+  <label>Password<input class="field" id="l-password" type="password" autocomplete="current-password"></label>
+  <p class="err" id="loginErr" role="alert"></p>
+  <button class="btn" type="submit">Sign in</button>
+</form>
+
+<main class="wrap" id="manage" hidden>
   <div class="status" id="status" role="status"></div>
 
-  <details class="help">
+  <details class="help" id="help">
     <summary>How do my changes reach customers?</summary>
     <ol>
       <li>Edit your items here. Changes are saved as a draft in this browser only.</li>
@@ -94,6 +103,9 @@
 </dialog>
 
 <script src="js/products.js"></script>
+<script src="js/backend-config.js"></script>
+<script src="js/backend.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="js/seller.js"></script>
 </body>
 </html>

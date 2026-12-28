@@ -38,3 +38,7 @@
 .photo img{max-height:200px;border-radius:14px;border:1px solid var(--line)}
 .photo input:focus-visible+*,.photo:focus-within label{outline:3px solid var(--orange)}
 .err:empty{display:none}
+.login{display:grid;gap:14px;margin-top:40px;max-width:400px}
+.login[hidden],.sbar [hidden],.help[hidden]{display:none}
+.login h1{font-size:1.4rem}
+.login label{display:grid;gap:4px}
