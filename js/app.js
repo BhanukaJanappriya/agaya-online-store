@@ -1,4 +1,14 @@
 "use strict";
+/* index.html#preview shows the seller's unsaved draft, in that browser only. */
+let previewing = false;
+if (location.hash === "#preview") {
+  try {
+    const draft = JSON.parse(localStorage.getItem("agaya_draft_v1")).data;
+    PRODUCTS.splice(0, PRODUCTS.length, ...draft.products);
+    Object.assign(CONFIG, draft.config);
+    previewing = true;
+  } catch {}
+}
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
 const all = (s, el=document) => [...el.querySelectorAll(s)];
@@ -90,7 +100,7 @@ function watch(root){
 }
 
 /* ---------- cart ---------- */
-const KEY = "agaya_cart_v1";
+const KEY = previewing ? "agaya_cart_preview" : "agaya_cart_v1";
 let cart = {};
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -378,6 +388,12 @@ reduceMQ.addEventListener?.("change", mode);
 phoneMQ.addEventListener?.("change", queue);
 
 /* ---------- start ---------- */
+if (previewing) {
+  const bar = document.createElement("div");
+  bar.className = "previewbar";
+  bar.textContent = "Preview: customers can't see these changes yet.";
+  document.body.appendChild(bar);
+}
 renderGrid();
 renderCart();
 watch(document);
