@@ -21,8 +21,9 @@ const icon = c => `<svg class="i" viewBox="0 0 48 48" aria-hidden="true">${ICONS
 const photo = p => p.image
   ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">${p.imageNote ? `<span class="tag">${esc(p.imageNote)}</span>` : ""}`
   : `<div class="nophoto" role="img" aria-label="Photo of ${esc(p.name)} not added yet">${icon(p.category)}<span class="ph">[Product photo]</span></div>`;
-const priceHTML = p => `<span class="new">${rs(p.price)}</span>${p.old ? `<s class="old"><span class="sr">was </span>${rs(p.old)}</s>` : ""}`;
-const addBtn = p => `<button class="btn" type="button" data-add="${p.id}" ${p.inStock?"":"disabled"}>${p.inStock?"Add to cart":"Out of stock"}</button>`;
+const priceHTML = p => p.price == null ? `<span class="soonprice">Price coming soon</span>` : `<span class="new">${rs(p.price)}</span>${p.old ? `<s class="old"><span class="sr">was </span>${rs(p.old)}</s>` : ""}`;
+const canBuy = p => !!p && p.inStock && p.price != null;
+const addBtn = p => `<button class="btn" type="button" data-add="${p.id}" ${canBuy(p)?"":"disabled"}>${!p.inStock?"Out of stock":p.price==null?"Coming soon":"Add to cart"}</button>`;
 
 /* ---------- footer ---------- */
 $("year").textContent = new Date().getFullYear();
@@ -48,7 +49,7 @@ const countIn = c => PRODUCTS.filter(p => p.category === c).length;
 $("cats").innerHTML = CATS.map((c,i) => `<button class="cat reveal" style="--n:${i}" type="button" data-cat="${c}" aria-pressed="false">
   <span class="pic"><img src="${CATEGORY_PHOTOS[c]}" alt="" loading="lazy"></span><span class="mark">${icon(c)}</span><b>${esc(c)}</b><span>${countIn(c) ? countIn(c)+(countIn(c)>1?" items":" item") : "Coming soon / ඉක්මනින්"}</span></button>`).join("");
 
-const offers = PRODUCTS.filter(p => p.old && p.old > p.price);
+const offers = PRODUCTS.filter(p => p.price != null && p.old > p.price);
 $("offers").hidden = !offers.length;
 $("deals").innerHTML = offers.map((p,i) => `<article class="deal reveal" style="--n:${i}">
   <div class="shot">${photo(p)}</div>
@@ -93,7 +94,7 @@ const KEY = "agaya_cart_v1";
 let cart = {};
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-  for (const [id,q] of Object.entries(saved)) if (byId(id)?.inStock && Number.isInteger(q) && q>0) cart[id] = Math.min(q,99);
+  for (const [id,q] of Object.entries(saved)) if (canBuy(byId(id)) && Number.isInteger(q) && q>0) cart[id] = Math.min(q,99);
 } catch {}
 
 const items = () => Object.entries(cart).map(([id,qty]) => ({ p:byId(id), qty }));
@@ -128,7 +129,7 @@ function renderTotals(){
   updateLink();
 }
 function add(id, from){
-  const p = byId(id); if (!p || !p.inStock) return;
+  const p = byId(id); if (!canBuy(p)) return;
   cart[id] = Math.min((cart[id]||0)+1, 99);
   renderCart();
   fly(p, from);
