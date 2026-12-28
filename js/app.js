@@ -368,6 +368,66 @@ if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { inView
 all("dialog").forEach(d => new MutationObserver(hold).observe(d, { attributes:true, attributeFilter:["open"] }));
 if (featured.length) { mark(0); setPaused(paused); dots.classList.add("paused"); }
 
+/* ---------- product video ---------- */
+(() => {
+  const info = PRODUCT_VIDEOS.find(v => byId(v.product));
+  if (!info) return;
+  const p = byId(info.product), video = $("demoVideo"), button = $("vbtn"), parts = $("parts");
+  const REPLAY = '<svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>';
+  let visible = false, stopped = reduceMQ.matches;   // stopped = the visitor's choice
+
+  $("demo").hidden = false;
+  $("demoTitle").textContent = info.title;
+  $("demoName").textContent = p.name;
+  video.muted = true;
+  video.poster = info.poster;
+  video.src = info.src;
+  video.setAttribute("aria-label", `Animation showing ${p.name}`);
+  parts.innerHTML = info.parts.map((part,i) => `<li><button type="button" data-part="${i}"><i></i><b>${esc(part.head)}</b><span>${esc(part.text)}</span></button></li>`).join("");
+  $("demoBuy").innerHTML = `<p>${priceHTML(p)}</p>${addBtn(p)}`;
+
+  function label(){
+    const done = video.ended, playing = !video.paused && !done;
+    button.innerHTML = done ? REPLAY : playing ? PAUSE : PLAY;
+    button.setAttribute("aria-label", done ? "Replay video" : playing ? "Pause video" : "Play video");
+  }
+  function progress(){
+    const t = video.currentTime, length = video.duration || 15;
+    all("button", parts).forEach((b,i) => {
+      const from = info.parts[i].at, to = info.parts[i+1]?.at ?? length;
+      const on = t >= from && (t < to || i === info.parts.length-1);
+      b.setAttribute("aria-current", on);
+      b.firstElementChild.style.transform = `scaleY(${Math.min(1, Math.max(0, (t-from)/(to-from)))})`;
+    });
+  }
+  /* plays by itself while on screen; muted autoplay can still be refused, the button covers that */
+  function sync(){
+    const run = visible && !stopped && !video.ended && !document.querySelector("dialog[open]");
+    if (run) video.play().catch(label); else video.pause();
+  }
+  button.addEventListener("click", () => {
+    if (video.ended) video.currentTime = 0;
+    else if (!video.paused) { stopped = true; return video.pause(); }
+    stopped = false;
+    video.play().catch(label);
+  });
+  parts.addEventListener("click", e => {
+    const b = e.target.closest("[data-part]");
+    if (!b) return;
+    video.currentTime = info.parts[+b.dataset.part].at + .05;
+    stopped = false;
+    video.play().catch(label);
+  });
+  ["play","pause","ended"].forEach(type => video.addEventListener(type, label));
+  ["timeupdate","seeked"].forEach(type => video.addEventListener(type, progress));
+  video.addEventListener("error", () => $("demo").hidden = true);
+  if ("IntersectionObserver" in window)
+    new IntersectionObserver(([e]) => { visible = e.intersectionRatio >= .5; sync(); }, { threshold:[0,.5] }).observe(video);
+  all("dialog").forEach(d => new MutationObserver(sync).observe(d, { attributes:true, attributeFilter:["open"] }));
+  label();
+  progress();
+})();
+
 /* ---------- words that light up on scroll ---------- */
 $("words").innerHTML = $("words").textContent.trim().split(/\s+/).map(w => `<span>${esc(w)}</span>`).join(" ");
 const words = all("#words span");
