@@ -158,7 +158,7 @@ function fly(p, from){
     { transform:"translate(0,0) scale(1)", opacity:1 },
     { transform:`translate(${dx*.5}px,${dy*.5-80}px) scale(.6)`, opacity:1, offset:.5 },
     { transform:`translate(${dx}px,${dy}px) scale(.15)`, opacity:.3 }
-  ], { duration:750, easing:"cubic-bezier(.4,0,.2,1)" }).onfinish = () => { el.remove(); bumpCart(); };
+  ], { duration:1200, easing:"cubic-bezier(.4,0,.2,1)" }).onfinish = () => { el.remove(); bumpCart(); };
 }
 
 /* ---------- order message ---------- */
@@ -354,7 +354,7 @@ const RAIL = ["home","categories","offers","products","why"];
 function frame(now = performance.now()){
   ticking = false;
   // fraction of the remaining distance to cover this frame, independent of refresh rate
-  const k = 1 - Math.exp(-Math.min(now - last, 50) / 110);
+  const k = 1 - Math.exp(-Math.min(now - last, 50) / 220);
   last = now;
   const vh = innerHeight, rect = hero.getBoundingClientRect();
   header.classList.toggle("solid", scrollY > 30);
