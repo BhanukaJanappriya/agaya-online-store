@@ -324,6 +324,59 @@ document.addEventListener("click", e => {
   else if (t.tagName === "DIALOG") closeDialog(t);   // click on the backdrop
 });
 
+/* ---------- highlights strip ---------- */
+const slides = $("slides"), dots = $("dots"), play = $("play");
+const featured = PRODUCTS.slice(0, 6);
+$("highlights").hidden = !featured.length;
+slides.innerHTML = featured.map(p => `<button class="slide" type="button" data-view="${p.id}">
+  <span class="copytext"><b>${esc(p.name)}</b><small>${p.features.slice(0,3).map(esc).join(" · ")}</small>
+  <span class="price">${p.price == null ? "Price coming soon" : rs(p.price)}</span></span>
+  <span class="shot">${photo(p)}</span></button>`).join("");
+dots.innerHTML = featured.map((p,i) => `<button class="dot" type="button" data-slide="${i}" aria-label="Show ${esc(p.name)}"><i></i></button>`).join("");
+let slide = 0, paused = reduceMQ.matches;
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/></svg>';
+const slideLeft = i => slides.children[i].offsetLeft - slides.children[0].offsetLeft;
+function mark(i){
+  slide = i;
+  all(".dot", dots).forEach((d,n) => n === i ? d.setAttribute("aria-current","true") : d.removeAttribute("aria-current"));
+}
+function go(i){ mark(i); slides.scrollTo({ left: slideLeft(i), behavior: reduceMQ.matches ? "auto" : "smooth" }); }
+function setPaused(p){
+  paused = p;
+  dots.classList.toggle("paused", p);
+  play.innerHTML = p ? PLAY : PAUSE;
+  play.setAttribute("aria-label", p ? "Play highlights" : "Pause highlights");
+}
+play.addEventListener("click", () => setPaused(!paused));
+dots.addEventListener("click", e => { const d = e.target.closest("[data-slide]"); if (d) go(+d.dataset.slide); });
+dots.addEventListener("animationend", () => { if (!paused) go((slide + 1) % featured.length); });
+/* a swipe moves the dots too */
+let settle;
+slides.addEventListener("scroll", () => {
+  clearTimeout(settle);
+  settle = setTimeout(() => {
+    let best = 0;
+    featured.forEach((_,i) => { if (Math.abs(slideLeft(i) - slides.scrollLeft) < Math.abs(slideLeft(best) - slides.scrollLeft)) best = i; });
+    if (best !== slide) mark(best);
+  }, 140);
+}, { passive:true });
+/* the timer only runs while the strip is on screen and no dialog is open */
+let inView = false;
+const hold = () => dots.classList.toggle("paused", paused || !inView || !!document.querySelector("dialog[open]"));
+if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; hold(); }, { threshold:.4 }).observe(slides);
+all("dialog").forEach(d => new MutationObserver(hold).observe(d, { attributes:true, attributeFilter:["open"] }));
+if (featured.length) { mark(0); setPaused(paused); dots.classList.add("paused"); }
+
+/* ---------- words that light up on scroll ---------- */
+$("words").innerHTML = $("words").textContent.trim().split(/\s+/).map(w => `<span>${esc(w)}</span>`).join(" ");
+const words = all("#words span");
+function lightWords(vh){
+  const box = $("words").getBoundingClientRect();
+  const done = reduceMQ.matches ? 1 : Math.min(1, Math.max(0, (vh*.85 - box.top) / (box.height + vh*.3)));
+  words.forEach((w,i) => w.style.setProperty("--o", Math.min(1, Math.max(.18, done*words.length - i + .18)).toFixed(2)));
+}
+
 /* ---------- hero scroll scene ---------- */
 const hero = $("home"), cartbox = $("cartbox"), rig = $("rig"), basket = $("basket"), shadow = $("shadow");
 const word = $("word"), intro = $("intro"), h1 = $("h1"), start = $("start"), chip = $("chip"), dissolve = $("dissolve");
@@ -415,6 +468,7 @@ function frame(now = performance.now()){
   RAIL.forEach((id,i) => { if (!$(id).hidden && $(id).getBoundingClientRect().top < vh*.5) cur = i; });
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = 4;
   railLinks.forEach((a,i) => i===cur ? a.setAttribute("aria-current","true") : a.removeAttribute("aria-current"));
+  lightWords(vh);
   const s = $("steps").getBoundingClientRect();
   $("steps").style.setProperty("--p", reduceMQ.matches ? 1 : clamp((vh*.8 - s.top) / (s.height + vh*.15)).toFixed(3));
 }
