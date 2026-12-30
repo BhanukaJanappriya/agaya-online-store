@@ -16,7 +16,7 @@ A Sinhala and English storefront for household items and tools, with ordering th
 
 </div>
 
-![Agaya home page with an illustrated shopping cart full of household items](docs/images/hero.webp)
+![Agaya home page with an illustrated customer choosing items on a phone](docs/images/hero.webp)
 
 ## Overview
 
@@ -35,6 +35,7 @@ It is a static website with no build step. It runs from a single product file, o
 - Cart that is remembered between visits, with delivery charges by area
 - Order details checked, then sent on WhatsApp or copied as text
 - Product video with timed captions
+- Scroll-driven opening story that follows an order from phone to doorstep
 - Animations that respect the device's reduced-motion setting
 
 **For the seller**
@@ -166,6 +167,7 @@ agaya-online-store/
 ├── css/
 │   ├── styles.css         Base styles
 │   ├── theme.css          Current look of the shop
+│   ├── hero.css           Opening story styles
 │   └── seller.css         Seller page styles
 ├── docs/images/           Images used in this file
 ├── js/
@@ -175,6 +177,7 @@ agaya-online-store/
 │   ├── backend.js         Database helpers for both pages
 │   ├── store-data.js      Loads the latest data, then the shop
 │   ├── app.js             Shop behaviour
+│   ├── hero.js            Opening story drawing and animation
 │   ├── seller.js          Seller page behaviour
 │   └── preview-state.js   Keeps form values in hosted previews
 ├── supabase/schema.sql    Tables, access rules and starting items
