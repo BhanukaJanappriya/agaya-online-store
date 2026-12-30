@@ -12,7 +12,7 @@ A Sinhala and English storefront for household items and tools, with ordering th
 [![Stars](https://img.shields.io/github/stars/BhanukaJanappriya/agaya-online-store?style=flat-square)](https://github.com/BhanukaJanappriya/agaya-online-store)
 [![Forks](https://img.shields.io/github/forks/BhanukaJanappriya/agaya-online-store?style=flat-square)](https://github.com/BhanukaJanappriya/agaya-online-store/forks)
 
-[Features](#key-features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Usage](#usage) · [Contributing](#contributing) · [Support](#support-the-project)
+[Features](#key-features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Usage](#usage) · [Contributing](#contributing)
 
 </div>
 
@@ -186,13 +186,6 @@ agaya-online-store/
 Bug reports and suggestions are welcome in [Issues](https://github.com/BhanukaJanappriya/agaya-online-store/issues).
 
 To propose a change, fork the repository, make the change on a new branch, check both pages in a browser, and open a pull request that explains it. For larger changes, please open an issue first.
-
-## Support the project
-
-If this project helped you, a coffee is a kind way to say thanks.
-Starring the repository or sharing it helps too.
-
-<a href="https://www.buymeacoffee.com/YOUR_BMC_USERNAME"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48"></a>
 
 ## License
 
