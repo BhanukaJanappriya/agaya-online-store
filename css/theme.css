@@ -31,16 +31,6 @@ nav a::after{display:none}
 .icon-btn .i{width:20px;height:20px}
 @media (max-width:900px){nav{top:56px;background:#161617}nav a{font-size:1.1rem}}
 
-/* hero */
-.hero,.hero .pin{background:#000}
-.aurora,.floor{display:none}
-.glow{opacity:.55}
-.word{background:linear-gradient(180deg,#2c2c2e,#0a0a0b);-webkit-background-clip:text;background-clip:text;letter-spacing:-.04em}
-.intro p{font-size:clamp(1.3rem,3.4vw,2.2rem);font-weight:600}
-.headline h1{font-weight:700}
-.headline h1 em{text-shadow:none}
-.chip{background:rgba(66,66,69,.75);color:#f5f5f7;font-weight:500;box-shadow:none;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-.dissolve{background:linear-gradient(rgba(245,245,247,0),var(--grey))}
 .rail{background:rgba(66,66,69,.7)}
 
 /* highlights strip */

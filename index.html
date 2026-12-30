@@ -6,12 +6,13 @@
 <title>Agaya online store</title>
 <link rel="icon" type="image/png" href="assets/images/agaya-logo.png">
 <meta name="theme-color" content="#061A3F">
-<meta name="claude:search" content="Agaya online store, a Sri Lankan shop page in Sinhala and English for household items and tools. Visitors scroll an animated cart scene, browse products, fill a cart and send the order on WhatsApp. Navy and orange design.">
+<meta name="claude:search" content="Agaya online store, a Sri Lankan shop page in Sinhala and English for household items and tools. Visitors scroll an illustrated story of an order travelling from phone to doorstep, browse products, fill a cart and send the order on WhatsApp. Navy and orange design.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/hero.css">
 </head>
 <body>
 
@@ -43,99 +44,49 @@
 </ol>
 
 <main>
-<!-- A. HERO: the cart fills up -->
-<section class="hero" id="home" aria-label="Agaya">
+<!-- A. HERO: the journey of your order (js/hero.js) -->
+<section class="hero" id="home" aria-label="The journey of your order">
+  <h1 class="sr">Agaya online store</h1>
   <div class="pin" id="pin">
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="floor" aria-hidden="true"></div>
-    <div class="glow"></div>
-    <div class="word" id="word" aria-hidden="true">AGAYA</div>
+    <div class="art" id="art"></div>
+    <p class="cap" data-cap>ගෙදරට දෙයක් ඕනද?</p>
+    <p class="cap ink" data-cap>කැමති දේ තෝරන්න.</p>
+    <p class="cap ink" data-cap>පරිස්සමින් අසුරනවා.</p>
+    <p class="cap ink" data-cap>කොළඹ අවට, ඔබේ දොරකඩටම.</p>
+    <p class="cap long" data-cap>ලැබුණාම ගෙවන්න, හෝ Bank Transfer කරන්න.</p>
+    <div class="hint" id="hint"><span class="mouse" aria-hidden="true"></span><span>Scroll කරන්න</span></div>
+    <div class="route" id="route" aria-hidden="true">
+      <svg viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 13Q25 2 50 2T100 13 150 24 200 13 250 2 300 13 350 24 400 13" stroke="#061A3F" stroke-opacity=".3" stroke-dasharray="2 10"/></svg>
+      <div class="clip" id="routeClip"><div id="routeLine"><svg viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 13Q25 2 50 2T100 13 150 24 200 13 250 2 300 13 350 24 400 13" stroke="#FF8A0A"/></svg></div></div>
+      <i id="routeDot"></i>
+    </div>
     <div class="dissolve" id="dissolve"></div>
-
-    <div class="cartbox" id="cartbox">
-      <div class="idle">
-      <svg viewBox="0 0 600 480" role="img" aria-label="A shopping cart filling with a pan, kettle, measuring tape, water pump, light bulb and wrench">
-        <defs>
-          <radialGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-          <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#A9B8D8"/></linearGradient>
-          <linearGradient id="org" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFAA45"/><stop offset="1" stop-color="#EE7600"/></linearGradient>
-        </defs>
-        <ellipse id="shadow" cx="320" cy="446" rx="220" ry="22" fill="url(#sh)"/>
-        <g id="rig">
-          <g id="speed" fill="url(#org)"><rect x="2" y="214" width="96" height="13" rx="6.5"/><rect x="30" y="250" width="84" height="13" rx="6.5"/><rect x="66" y="286" width="62" height="13" rx="6.5"/></g>
-          <g id="basket">
-            <path d="M132 205H522L482 345H174Z" fill="#0D2A5E"/>
-            <g id="items">
-              <!-- pump -->
-              <g style="opacity:0" data-n="3" data-x="456" data-y="178" data-r="6">
-                <rect x="-30" y="-8" width="60" height="92" rx="20" fill="url(#org)"/>
-                <rect x="-19" y="-34" width="38" height="30" rx="8" fill="url(#steel)"/>
-                <path d="M-6-34v-22a10 10 0 0 1 10-10h28v24" fill="none" stroke="#E8EEFB" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-                <rect x="-20" y="14" width="40" height="7" rx="3.5" fill="#FFF8E8" opacity=".8"/>
-              </g>
-              <!-- wrench -->
-              <g style="opacity:0" data-n="5" data-x="360" data-y="160" data-r="28">
-                <rect x="-11" y="-42" width="22" height="130" rx="11" fill="url(#steel)"/>
-                <path d="M-14-84a34 34 0 0 0-8 56 24 24 0 0 0 44 0 34 34 0 0 0-8-56v30h-28z" fill="url(#steel)"/>
-                <rect x="-4" y="10" width="8" height="58" rx="4" fill="#7E90B8"/>
-              </g>
-              <!-- pan -->
-              <g style="opacity:0" data-n="0" data-x="200" data-y="206" data-r="-8">
-                <rect x="-14" y="-124" width="24" height="84" rx="12" fill="url(#org)" transform="rotate(-24)"/>
-                <circle r="62" fill="#C3CEE6"/>
-                <circle r="50" fill="#3B4C74"/>
-                <path d="M-34-20a40 40 0 0 1 30-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-              </g>
-              <!-- bulb -->
-              <g style="opacity:0" data-n="4" data-x="262" data-y="126" data-r="-14">
-                <path d="M-18 24c0-10-18-18-18-40a36 36 0 0 1 72 0c0 22-18 30-18 40z" fill="#FFD66B"/>
-                <rect x="-17" y="22" width="34" height="30" rx="6" fill="url(#steel)"/>
-                <path d="M-17 32h34M-17 42h34" stroke="#7E90B8" stroke-width="4"/>
-                <path d="M-10 4-3-14 4 4l7-18" fill="none" stroke="#B56A00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-              </g>
-              <!-- kettle -->
-              <g style="opacity:0" data-n="1" data-x="306" data-y="200" data-r="4">
-                <path d="M-36-44C-30-86 30-86 36-44" fill="none" stroke="#FF8A0A" stroke-width="12" stroke-linecap="round"/>
-                <path d="M40-10 76-42l8 8-30 52z" fill="#A9B8D8"/>
-                <path d="M-48 52-40-30c2-24 78-24 80 0l8 82c0 14-96 14-96 0z" fill="url(#steel)"/>
-                <rect x="-12" y="-60" width="24" height="14" rx="7" fill="#FF8A0A"/>
-                <path d="M-28-24-34 40" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
-              </g>
-              <!-- measuring tape -->
-              <g style="opacity:0" data-n="2" data-x="404" data-y="208" data-r="-6">
-                <rect x="30" y="14" width="56" height="16" rx="3" fill="#FFF8E8"/>
-                <path d="M40 14v8M50 14v6M60 14v8M70 14v6" stroke="#061A3F" stroke-width="2"/>
-                <rect x="-44" y="-44" width="88" height="80" rx="24" fill="url(#org)"/>
-                <circle cx="-2" cy="-4" r="24" fill="#FFF8E8"/>
-                <circle cx="-2" cy="-4" r="9" fill="#061A3F"/>
-                <rect x="-22" y="-52" width="34" height="12" rx="5" fill="#E8EEFB"/>
-              </g>
-            </g>
-            <!-- front of the basket -->
-            <path d="M132 214H522L482 345H174Z" fill="#163A7D" fill-opacity=".93"/>
-            <path d="M190 214 218 345M258 214l14 131M327 214v131M396 214l-14 131M464 214l-28 131M147 260h361M161 303h334" fill="none" stroke="#DCE5FA" stroke-width="5" opacity=".65"/>
-            <path d="M132 214 174 345H482L522 214" fill="none" stroke="#FF8A0A" stroke-width="12" stroke-linejoin="round"/>
-            <rect x="118" y="202" width="418" height="22" rx="11" fill="url(#org)"/>
-          </g>
-          <path d="M62 128h50c10 0 16 5 19 15l62 222c3 10 10 15 20 15h264" fill="none" stroke="#FF8A0A" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="44" y="116" width="62" height="24" rx="12" fill="url(#org)"/>
-          <g transform="translate(226 414)"><g class="wheel"><circle r="30" fill="url(#org)"/><path d="M-17 0h34M0-17v34" stroke="#FFD9A6" stroke-width="4" stroke-linecap="round"/><circle r="8" fill="#FFF8E8"/></g></g>
-          <g transform="translate(444 414)"><g class="wheel"><circle r="30" fill="url(#org)"/><path d="M-17 0h34M0-17v34" stroke="#FFD9A6" stroke-width="4" stroke-linecap="round"/><circle r="8" fill="#FFF8E8"/></g></g>
-        </g>
-      </svg>
-      </div>
-    </div>
-
-    <div class="headline">
-      <h1 id="h1"><span>ඔබට අවශ්‍ය දේ,</span> <em>එකම තැනකින්</em>.</h1>
-      <a class="btn" id="start" href="#categories">Start shopping</a>
-    </div>
-    <div class="intro" id="intro">
+    <div class="final" id="final">
+      <img src="assets/images/agaya-logo.png" width="600" height="300" alt="Agaya">
       <p>ඔබේ මුදලට සැබෑ වටිනාකමක්</p>
       <a class="btn" href="#products">Shop now</a>
-      <div class="mouse" aria-hidden="true"></div>
     </div>
-    <div class="chip" id="chip" aria-hidden="true"></div>
+    <div class="stills" id="stills"></div>
+    <button class="skip" id="skip" type="button">Skip intro</button>
+    <div class="story" role="group" aria-label="Story chapters">
+      <span class="line2"><i id="storyFill"></i></span>
+      <ol>
+        <li><button type="button" data-chapter="0" aria-label="Choose">Choose</button></li>
+        <li><button type="button" data-chapter="1" aria-label="Pack">Pack</button></li>
+        <li><button type="button" data-chapter="2" aria-label="Ride">Ride</button></li>
+        <li><button type="button" data-chapter="3" aria-label="Receive">Receive</button></li>
+        <li><button type="button" data-chapter="4" aria-label="Open">Open</button></li>
+      </ol>
+    </div>
+  </div>
+  <div class="tapcard" id="tapcard" role="region" aria-label="Product" hidden></div>
+</section>
+
+<!-- B. CATEGORIES -->
+<section id="categories">
+  <div class="wrap">
+    <div class="head reveal"><h2 lang="en">Categories</h2><p>ඔබට අවශ්‍ය වර්ගය තෝරන්න.</p></div>
+    <div class="cats" id="cats"></div>
   </div>
 </section>
 
@@ -162,14 +113,6 @@
       <video id="demoVideo" muted playsinline preload="none" disablepictureinpicture></video>
       <button class="vbtn" id="vbtn" type="button" aria-label="Play video"></button>
     </div>
-  </div>
-</section>
-
-<!-- B. CATEGORIES -->
-<section id="categories">
-  <div class="wrap">
-    <div class="head reveal"><h2 lang="en">Categories</h2><p>ඔබට අවශ්‍ය වර්ගය තෝරන්න.</p></div>
-    <div class="cats" id="cats"></div>
   </div>
 </section>
 
@@ -301,6 +244,7 @@
 <script src="js/backend-config.js"></script>
 <script src="js/backend.js"></script>
 <script src="js/store-data.js"></script>
+<script src="js/hero.js"></script>
 <script src="js/preview-state.js"></script>
 </body>
 </html>

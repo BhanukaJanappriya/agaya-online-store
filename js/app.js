@@ -18,7 +18,7 @@ const isSet = v => !!v && !String(v).includes("[");
 const show = v => isSet(v) ? esc(v) : `<span class="ph">${esc(v)}</span>`;
 const byId = id => PRODUCTS.find(p => p.id === id);
 const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
-const phoneMQ = matchMedia("(orientation: portrait) and (max-width: 1024px)");
+
 
 const ICONS = {
   "Kitchen": '<path d="M8 22h26v8a10 10 0 0 1-10 10h-6A10 10 0 0 1 8 30zM34 25h10M15 16c-3-4 3-5 0-9M24 16c-3-4 3-5 0-9"/>',
@@ -296,7 +296,7 @@ document.addEventListener("click", e => {
     if ($(id)) { e.preventDefault(); menu(false); scrollToId(id); }
   }
   else if ((b = hit("[data-add]"))) {
-    const host = b.closest(".card,.deal,.qv");
+    const host = b.closest(".card,.deal,.qv,.tapcard");
     const from = host?.querySelector(".shot").getBoundingClientRect();
     if ($("qv").open) $("qv").close();
     add(b.dataset.add, from);
@@ -437,97 +437,21 @@ function lightWords(vh){
   words.forEach((w,i) => w.style.setProperty("--o", Math.min(1, Math.max(.18, done*words.length - i + .18)).toFixed(2)));
 }
 
-/* ---------- hero scroll scene ---------- */
-const hero = $("home"), cartbox = $("cartbox"), rig = $("rig"), basket = $("basket"), shadow = $("shadow");
-const word = $("word"), intro = $("intro"), h1 = $("h1"), start = $("start"), chip = $("chip"), dissolve = $("dissolve");
-const wheels = all(".wheel");
-const drops = all("#items > g").map(el => ({ el, n:+el.dataset.n, x:+el.dataset.x, y:+el.dataset.y, r:+el.dataset.r }));
-const LABELS = ["Kitchen · Pan","Kitchen · Kettle","Tools & Hardware · Measuring tape","Household · Water pump","Electrical · Light bulb","Tools & Hardware · Wrench"];
-const FROM = [-260, 90, -150, 120, -60, 210];          // sideways start offset of each item
-const BEGIN = 0.12, GAP = 0.093, FALL = 0.085;
-
+/* ---------- header, side rail and step line on scroll ---------- */
 const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
-const span = (p,a,b) => clamp((p-a)/(b-a));
-const ease = t => t*t*(3-2*t);
-const speed = $("speed");
-let mx = 0, my = 0, tx = 0, ty = 0, shown = null, last = 0, ticking = false;
-
-function scene(p){
-  const phone = phoneMQ.matches, still = reduceMQ.matches;
-  const roll = ease(span(p, .08, .7)), shift = ease(span(p, .7, .84)), out = ease(span(p, .95, 1));
-  let dip = 0, label = -1;
-
-  for (const d of drops) {
-    const a = BEGIN + d.n*GAP, t = span(p, a, a+FALL), land = span(p, a+FALL*.9, a+FALL*.9+.035);
-    dip += Math.sin(land*Math.PI*2) * (1-land) * 16;
-    if (t >= .9) label = Math.max(label, d.n);
-    // quadratic curve from above the screen, falling faster near the end
-    const u = t*t*.6 + t*.4, v = 1-u;
-    const sx = d.x + FROM[d.n]*(phone?.5:1), sy = -420, cx = d.x + FROM[d.n]*.25, cy = -40;
-    const x = v*v*sx + 2*v*u*cx + u*u*d.x + (phone?0:mx*(3+d.n));
-    const y = v*v*sy + 2*v*u*cy + u*u*d.y + (phone?0:my*(2+d.n*.6));
-    d.el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(d.r + (1-u)*FROM[d.n]*.5).toFixed(1)})`);
-    d.el.style.opacity = clamp(t*5);
-  }
-
-  const rollX = still ? 0 : (roll-1)*46;
-  rig.setAttribute("transform", `translate(${rollX.toFixed(1)} ${(dip*.5).toFixed(1)})`);
-  basket.setAttribute("transform", `translate(0 ${(dip*.5).toFixed(1)})`);
-  shadow.setAttribute("transform", `translate(${rollX.toFixed(1)} 0)`);
-  wheels.forEach(w => w.setAttribute("transform", `rotate(${(rollX/30*57.3*2.5).toFixed(1)})`));
-
-  if (still) { cartbox.style.transform = cartbox.style.opacity = ""; return; }
-
-  speed.style.opacity = span(p,.08,.2) * (1 - span(p,.68,.8)*.65);
-  const vw = hero.clientWidth;
-  cartbox.style.transform = phone
-    ? `translateY(${shift*2}%) scale(${1 - shift*.08})`
-    : `translateX(${shift*vw*.23}px) scale(${1 - shift*.14})`;
-  cartbox.style.opacity = 1 - out*.6;
-  word.style.transform = `translate(${-mx*18}px,${-my*10 - shift*30}px)`;
-  word.style.opacity = 1 - shift*(phone ? 1 : .75);
-
-  const gone = ease(span(p, .1, .2));
-  intro.style.opacity = 1-gone;
-  intro.style.transform = `translateY(${gone*30}px)`;
-  intro.style.visibility = gone === 1 ? "hidden" : "visible";
-
-  chip.textContent = label < 0 ? "" : LABELS[label];
-  chip.style.opacity = label < 0 ? 0 : (1 - span(p,.7,.74)) * span(p,.16,.2);
-
-  const rise = ease(span(p, .72, .86));
-  h1.style.opacity = rise * (1 - out*.5);
-  h1.style.transform = `translateY(${(1-rise)*60}px)`;
-  const go = ease(span(p, .87, .92));
-  start.style.opacity = go;
-  start.style.visibility = go ? "visible" : "hidden";
-  dissolve.style.opacity = ease(span(p, .9, 1));
-}
-
+let ticking = false, ready = false;
 const railLinks = all(".rail a");
 const RAIL = ["home","categories","offers","products","why"];
-function frame(now = performance.now()){
+function frame(){
   ticking = false;
-  // fraction of the remaining distance to cover this frame, independent of refresh rate
-  const k = 1 - Math.exp(-Math.min(now - last, 50) / 220);
-  last = now;
-  const vh = innerHeight, rect = hero.getBoundingClientRect();
+  const vh = innerHeight;
   header.classList.toggle("solid", scrollY > 30);
-  if (reduceMQ.matches) scene(1);
-  else {
-    const target = clamp(-rect.top / Math.max(1, rect.height - $("pin").offsetHeight));
-    if (shown === null || rect.bottom <= 0) shown = target;
-    else shown += (target - shown) * k;
-    mx += (tx - mx) * k; my += (ty - my) * k;
-    const moving = Math.abs(target - shown) > .0005 || Math.abs(tx - mx) + Math.abs(ty - my) > .004;
-    if (!moving) { shown = target; mx = tx; my = ty; }
-    scene(shown);
-    if (moving) queue();
-  }
   let cur = 0;
   RAIL.forEach((id,i) => { if (!$(id).hidden && $(id).getBoundingClientRect().top < vh*.5) cur = i; });
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = 4;
   railLinks.forEach((a,i) => i===cur ? a.setAttribute("aria-current","true") : a.removeAttribute("aria-current"));
+  if (ready && $("home").getBoundingClientRect().bottom > vh) return;   // the opening fills the screen: nothing below to update
+  ready = true;
   lightWords(vh);
   const s = $("steps").getBoundingClientRect();
   $("steps").style.setProperty("--p", reduceMQ.matches ? 1 : clamp((vh*.8 - s.top) / (s.height + vh*.15)).toFixed(3));
@@ -535,13 +459,7 @@ function frame(now = performance.now()){
 function queue(){ if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
 addEventListener("scroll", queue, { passive:true });
 addEventListener("resize", queue);
-addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse" || reduceMQ.matches || scrollY > hero.offsetHeight) return;
-  tx = e.clientX/innerWidth*2-1; ty = e.clientY/innerHeight*2-1; queue();
-}, { passive:true });
-function mode(){ hero.classList.toggle("still", reduceMQ.matches); queue(); }
-reduceMQ.addEventListener?.("change", mode);
-phoneMQ.addEventListener?.("change", queue);
+reduceMQ.addEventListener?.("change", queue);
 
 /* ---------- start ---------- */
 if (previewing) {
@@ -553,5 +471,4 @@ if (previewing) {
 renderGrid();
 renderCart();
 watch(document);
-mode();
 frame();
